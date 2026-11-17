@@ -1,0 +1,27 @@
+# Build artifacts & dependencies
+node_modules/
+dist/
+target/
+*.jar
+*.war
+*.class
+
+# Environment & credentials
+.env
+.env.local
+.env.*.local
+*.log
+
+# IDE & Editor
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
+*.tar.gz
+
+# Old legacy directory
+backend/
