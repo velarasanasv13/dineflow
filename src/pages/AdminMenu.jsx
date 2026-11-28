@@ -156,7 +156,7 @@ export default function AdminMenu() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             onClick={() => setIsCategoryModalOpen(true)}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-dark-200 bg-white hover:bg-dark-50 text-dark-700 text-xs font-semibold shadow-sm transition-all"

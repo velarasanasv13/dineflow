@@ -28,7 +28,7 @@ export default function AdminReports() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-8">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-6 sm:space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">📊 Business Reports &amp; Analytics</h1>
         <p className="text-sm text-gray-500">Live sales performance, order counts, and top-performing dishes</p>

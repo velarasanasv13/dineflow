@@ -116,7 +116,7 @@ export default function AdminOrders() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
         {loading ? (
           <div className="text-center py-16 text-gray-400">Loading orders…</div>
         ) : filtered.length === 0 ? (

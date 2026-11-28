@@ -121,8 +121,8 @@ export default function CustomerOrderTrack() {
   return (
     <div className="min-h-screen bg-dark-50 pb-20 font-sans">
       {/* Top Bar */}
-      <header className="bg-white border-b border-dark-100 sticky top-0 z-20 shadow-sm">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+      <header className="bg-white border-b border-dark-100 sticky top-0 z-20 shadow-xs">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <button
             onClick={() => navigate(`/table/${tableNum}`)}
             className="flex items-center gap-1.5 text-xs font-bold text-dark-700 hover:text-dark-900"
@@ -131,7 +131,7 @@ export default function CustomerOrderTrack() {
             <span>Table {tableNum} Menu</span>
           </button>
 
-          <span className="text-xs font-bold text-dark-900">
+          <span className="text-sm font-extrabold text-dark-900">
             Live Kitchen Tracking
           </span>
 
@@ -146,12 +146,12 @@ export default function CustomerOrderTrack() {
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-4 space-y-4">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Navigation Tabs (My Order vs All Table Orders) */}
-        <div className="flex bg-dark-100 p-1 rounded-xl">
+        <div className="flex bg-dark-100 p-1.5 rounded-2xl max-w-md mx-auto">
           <button
             onClick={() => setActiveTab('MY_ORDER')}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+            className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'MY_ORDER'
                 ? 'bg-white text-dark-900 shadow-sm'
                 : 'text-dark-500 hover:text-dark-800'
@@ -161,7 +161,7 @@ export default function CustomerOrderTrack() {
           </button>
           <button
             onClick={() => setActiveTab('TABLE_ORDERS')}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'TABLE_ORDERS'
                 ? 'bg-white text-dark-900 shadow-sm'
                 : 'text-dark-500 hover:text-dark-800'
@@ -173,120 +173,156 @@ export default function CustomerOrderTrack() {
         </div>
 
         {activeTab === 'MY_ORDER' && order && (
-          <>
-            {/* Status Hero Card */}
-            <div className="bg-gradient-to-br from-dark-900 to-dark-800 text-white p-5 rounded-2xl shadow-xl space-y-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-primary-400 tracking-wider">
-                    Table {order.tableNumber} &bull; {order.customerName}
-                  </span>
-                  <h2 className="text-xl font-extrabold mt-0.5">{order.orderNumber}</h2>
-                  <p className="text-xs text-dark-300 mt-0.5">
-                    Total: ₹{order.totalAmount?.toFixed(2)} &bull; {order.items?.length} items
-                  </p>
-                </div>
-
-                <div className="text-right">
-                  <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-primary-500 text-white shadow">
-                    {order.status}
-                  </span>
-                </div>
-              </div>
-
-              {/* Progress Stepper */}
-              <div className="pt-2">
-                <div className="grid grid-cols-5 gap-1 relative">
-                  {STATUS_STEPS.map((step, idx) => {
-                    const isCompleted = idx <= currentStep;
-                    const isCurrent = idx === currentStep;
-
-                    return (
-                      <div key={step.key} className="text-center relative">
-                        <div
-                          className={`w-9 h-9 mx-auto rounded-full flex items-center justify-center text-sm font-bold transition-all ${
-                            isCurrent
-                              ? 'bg-primary-500 text-white ring-4 ring-primary-500/30 scale-110 shadow-lg'
-                              : isCompleted
-                              ? 'bg-emerald-600 text-white shadow'
-                              : 'bg-dark-700 text-dark-400'
-                          }`}
-                        >
-                          {step.icon}
-                        </div>
-                        <p className={`text-[10px] font-bold mt-2 leading-tight ${
-                          isCurrent ? 'text-primary-400 font-extrabold' : isCompleted ? 'text-emerald-400' : 'text-dark-400'
-                        }`}>
-                          {step.label}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Individual Dishes & Cooking Statuses */}
-            <div className="card p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-dark-700">
-                  Dish Preparation Status
-                </h3>
-                <span className="text-[11px] text-dark-400">Live kitchen sync</span>
-              </div>
-
-              <div className="divide-y divide-dark-100">
-                {order.items?.map((item) => (
-                  <div key={item.id} className="py-3 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-bold text-dark-900 leading-tight">
-                        {item.quantity}x {item.dishName}
-                      </p>
-                      {item.specialNotes && (
-                        <p className="text-[11px] text-primary-600 italic mt-0.5">
-                          Note: "{item.specialNotes}"
-                        </p>
-                      )}
-                      <p className="text-xs text-dark-400 mt-0.5">₹{item.price?.toFixed(2)} each</p>
-                    </div>
-
-                    <div className="text-right">
-                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                        item.itemStatus === 'SERVED'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : item.itemStatus === 'READY'
-                          ? 'bg-blue-100 text-blue-800'
-                          : item.itemStatus === 'COOKING'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-dark-100 text-dark-600'
-                      }`}>
-                        {item.itemStatus}
-                      </span>
-                      <p className="text-xs font-bold text-dark-800 mt-1">₹{item.subtotal?.toFixed(2)}</p>
-                    </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Column: Status Hero Card & Dish Preparation Statuses */}
+            <div className="lg:col-span-7 space-y-5">
+              {/* Status Hero Card */}
+              <div className="bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 text-white p-6 rounded-3xl shadow-xl space-y-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="text-[11px] uppercase font-bold text-primary-400 tracking-wider">
+                      Table {order.tableNumber} &bull; {order.customerName}
+                    </span>
+                    <h2 className="text-2xl font-black mt-0.5">{order.orderNumber}</h2>
+                    <p className="text-xs text-dark-300 mt-1">
+                      Total: ₹{order.totalAmount?.toFixed(2)} &bull; {order.items?.length} items
+                    </p>
                   </div>
-                ))}
+
+                  <div className="text-right">
+                    <span className="inline-block px-3.5 py-1.5 rounded-full text-xs font-black bg-primary-500 text-white shadow">
+                      {order.status}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Progress Stepper */}
+                <div className="pt-2">
+                  <div className="grid grid-cols-5 gap-1 relative">
+                    {STATUS_STEPS.map((step, idx) => {
+                      const isCompleted = idx <= currentStep;
+                      const isCurrent = idx === currentStep;
+
+                      return (
+                        <div key={step.key} className="text-center relative">
+                          <div
+                            className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center text-base font-bold transition-all ${
+                              isCurrent
+                                ? 'bg-primary-500 text-white ring-4 ring-primary-500/30 scale-110 shadow-lg'
+                                : isCompleted
+                                ? 'bg-emerald-600 text-white shadow'
+                                : 'bg-dark-700 text-dark-400'
+                            }`}
+                          >
+                            {step.icon}
+                          </div>
+                          <p className={`text-[10px] sm:text-xs font-bold mt-2 leading-tight ${
+                            isCurrent ? 'text-primary-400 font-extrabold' : isCompleted ? 'text-emerald-400' : 'text-dark-400'
+                          }`}>
+                            {step.label}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              {order.specialInstructions && (
-                <div className="p-3 bg-dark-50 rounded-xl border border-dark-100 text-xs text-dark-600">
-                  <span className="font-semibold text-dark-800">Special Instructions: </span>
-                  {order.specialInstructions}
+              {/* Individual Dishes & Cooking Statuses */}
+              <div className="card p-5 space-y-4">
+                <div className="flex items-center justify-between pb-2 border-b border-dark-100">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-dark-700">
+                    Dish Preparation Status
+                  </h3>
+                  <span className="text-[11px] text-dark-400">Live kitchen sync</span>
                 </div>
-              )}
+
+                <div className="divide-y divide-dark-100">
+                  {order.items?.map((item) => (
+                    <div key={item.id} className="py-3 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-dark-900 leading-tight">
+                          {item.quantity}x {item.dishName}
+                        </p>
+                        {item.specialNotes && (
+                          <p className="text-[11px] text-primary-600 italic mt-0.5">
+                            Note: "{item.specialNotes}"
+                          </p>
+                        )}
+                        <p className="text-xs text-dark-400 mt-0.5">₹{item.price?.toFixed(2)} each</p>
+                      </div>
+
+                      <div className="text-right">
+                        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                          item.itemStatus === 'SERVED'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : item.itemStatus === 'READY'
+                            ? 'bg-blue-100 text-blue-800'
+                            : item.itemStatus === 'COOKING'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-dark-100 text-dark-600'
+                        }`}>
+                          {item.itemStatus}
+                        </span>
+                        <p className="text-xs font-bold text-dark-800 mt-1">₹{item.subtotal?.toFixed(2)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {order.specialInstructions && (
+                  <div className="p-3 bg-dark-50 rounded-xl border border-dark-100 text-xs text-dark-600">
+                    <span className="font-semibold text-dark-800">Special Instructions: </span>
+                    {order.specialInstructions}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Order More Action */}
-            <div className="pt-2">
-              <button
-                onClick={() => navigate(`/table/${tableNum}`)}
-                className="w-full btn-secondary text-xs py-3 rounded-xl flex items-center justify-center gap-2"
-              >
-                <HiOutlinePlus className="w-4 h-4 text-primary-400" />
-                <span>Order More Food or Drinks for Table {tableNum}</span>
-              </button>
+            {/* Right Column: Order Details & Order More Food Action */}
+            <div className="lg:col-span-5 space-y-5 sticky top-20">
+              <div className="card p-5 space-y-4">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-dark-800 pb-2 border-b border-dark-100">
+                  Order Summary
+                </h3>
+
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between text-dark-600">
+                    <span>Order Number:</span>
+                    <span className="font-mono font-bold text-dark-900">{order.orderNumber}</span>
+                  </div>
+                  <div className="flex justify-between text-dark-600">
+                    <span>Table:</span>
+                    <span className="font-bold text-dark-900">Table {order.tableNumber}</span>
+                  </div>
+                  <div className="flex justify-between text-dark-600">
+                    <span>Customer:</span>
+                    <span className="font-semibold text-dark-900">{order.customerName}</span>
+                  </div>
+                  <div className="flex justify-between text-dark-600">
+                    <span>Payment Status:</span>
+                    <span className={`font-bold ${order.paymentStatus === 'PAID' ? 'text-emerald-600' : 'text-amber-600'}`}>
+                      {order.paymentStatus || 'PAY AT COUNTER'}
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-dark-100 flex justify-between text-sm font-extrabold text-dark-900">
+                    <span>Total Amount:</span>
+                    <span className="text-primary-600 text-base">₹{order.totalAmount?.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    onClick={() => navigate(`/table/${tableNum}`)}
+                    className="w-full btn-primary text-xs py-3 rounded-xl flex items-center justify-center gap-2 shadow-md"
+                  >
+                    <HiOutlinePlus className="w-4 h-4" />
+                    <span>Order More Food or Drinks</span>
+                  </button>
+                </div>
+              </div>
             </div>
-          </>
+          </div>
         )}
 
         {/* All Table Orders View (Multi-Customer Ordering from Same Table) */}

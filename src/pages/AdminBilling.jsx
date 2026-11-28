@@ -69,23 +69,23 @@ export default function AdminBilling() {
   })
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">💳 Billing & Settlement</h1>
-          <p className="text-sm text-gray-500">Tax invoices (5% GST), order settlements and receipt printouts</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">💳 Billing &amp; Settlement</h1>
+          <p className="text-xs sm:text-sm text-gray-500">Tax invoices (5% GST), order settlements and receipt printouts</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <input
             type="text"
             placeholder="Search order, customer, table..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="border rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-orange-300 outline-none w-64"
+            className="border rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-orange-300 outline-none w-full sm:w-64"
           />
           <button
             onClick={fetchOrders}
-            className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-semibold transition"
+            className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-semibold transition flex-shrink-0"
           >
             Refresh
           </button>

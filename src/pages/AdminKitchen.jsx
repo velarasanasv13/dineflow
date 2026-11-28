@@ -98,17 +98,17 @@ export default function AdminKitchen() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white border-b px-6 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
+      <div className="bg-white border-b px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sticky top-0 z-10 shadow-sm">
         <div className="flex items-center gap-3">
           <span className="text-2xl">🍳</span>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Kitchen Display</h1>
-            <p className="text-xs text-gray-500">Auto-refreshes every 5 s</p>
+            <h1 className="text-lg sm:text-xl font-bold text-gray-900">Kitchen Display (KDS)</h1>
+            <p className="text-xs text-gray-500">Live &bull; Auto-refreshes every 5s</p>
           </div>
         </div>
 
         {/* Stats bar */}
-        <div className="flex gap-4 text-sm">
+        <div className="grid grid-cols-5 gap-2 sm:gap-4 text-xs sm:text-sm w-full sm:w-auto">
           {[
             { label: 'Active',    value: stats.totalActive, color: 'text-gray-900' },
             { label: 'Pending',   value: stats.pending,     color: 'text-yellow-600' },
@@ -116,17 +116,17 @@ export default function AdminKitchen() {
             { label: 'Preparing', value: stats.preparing,   color: 'text-orange-600' },
             { label: 'Ready',     value: stats.ready,       color: 'text-green-600' },
           ].map(s => (
-            <div key={s.label} className="text-center">
-              <div className={`text-2xl font-bold ${s.color}`}>{s.value ?? 0}</div>
-              <div className="text-gray-500 text-xs">{s.label}</div>
+            <div key={s.label} className="text-center bg-gray-50 sm:bg-transparent p-1.5 sm:p-0 rounded-lg">
+              <div className={`text-base sm:text-2xl font-bold ${s.color}`}>{s.value ?? 0}</div>
+              <div className="text-gray-500 text-[10px] sm:text-xs font-medium">{s.label}</div>
             </div>
           ))}
         </div>
       </div>
 
       {/* Filter tabs */}
-      <div className="bg-white border-b px-6">
-        <div className="flex gap-1">
+      <div className="bg-white border-b px-3 sm:px-6 overflow-x-auto">
+        <div className="flex gap-1 min-w-max">
           {FILTER_TABS.map(tab => (
             <button
               key={tab}
@@ -149,7 +149,7 @@ export default function AdminKitchen() {
       </div>
 
       {/* Orders grid */}
-      <div className="p-6">
+      <div className="p-3 sm:p-6">
         {loading ? (
           <div className="text-center py-20 text-gray-400">Loading kitchen orders…</div>
         ) : filtered.length === 0 ? (
