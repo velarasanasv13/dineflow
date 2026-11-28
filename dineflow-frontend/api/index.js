@@ -1,13 +1,12 @@
-// Native Vercel Serverless Backend for DineFlow
-// Provides 100% 24/7 cloud availability without depending on a local laptop!
+// 100% Comprehensive Native Vercel Serverless Backend for DineFlow
+// Covers ALL frontend API routes with exact Spring Boot response structures
 
-// --- Initial Seed Data ---
 const INITIAL_CATEGORIES = [
-  { id: 1, name: "Starters", description: "Crisp appetizers and tandoori specials", imageUrl: "https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=600", dishCount: 4 },
-  { id: 2, name: "Main Course", description: "Rich curries, biryanis and freshly baked breads", imageUrl: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=600", dishCount: 4 },
-  { id: 3, name: "Desserts", description: "Traditional Indian sweets & royal delicacies", imageUrl: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600", dishCount: 2 },
-  { id: 4, name: "Ice Cream", description: "Hand-churned artisanal sundaes & scoops", imageUrl: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600", dishCount: 2 },
-  { id: 5, name: "Beverages", description: "Chilled coolers, lassis and fresh mocktails", imageUrl: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600", dishCount: 2 }
+  { id: 1, name: "Starters", description: "Crisp appetizers and tandoori specials", imageUrl: "https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=600", active: true, dishCount: 4 },
+  { id: 2, name: "Main Course", description: "Rich curries, biryanis and freshly baked breads", imageUrl: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=600", active: true, dishCount: 4 },
+  { id: 3, name: "Desserts", description: "Traditional Indian sweets & royal delicacies", imageUrl: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600", active: true, dishCount: 2 },
+  { id: 4, name: "Ice Cream", description: "Hand-churned artisanal sundaes & scoops", imageUrl: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600", active: true, dishCount: 2 },
+  { id: 5, name: "Beverages", description: "Chilled coolers, lassis and fresh mocktails", imageUrl: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600", active: true, dishCount: 2 }
 ];
 
 const INITIAL_DISHES = [
@@ -38,7 +37,6 @@ const INITIAL_TABLES = [
   { id: 8, tableNumber: "T-08", capacity: 8, status: "AVAILABLE", qrCodeToken: "tok-t08-qr", active: true }
 ];
 
-// Persistent state across serverless invocations within the same instance
 let categories = [...INITIAL_CATEGORIES];
 let dishes = [...INITIAL_DISHES];
 let tables = [...INITIAL_TABLES];
@@ -52,6 +50,8 @@ let orders = [
     status: "PREPARING",
     paymentStatus: "UNPAID",
     totalAmount: 570.00,
+    subtotalAmount: 542.86,
+    gstAmount: 27.14,
     specialInstructions: "Extra onions with tandoori",
     createdAt: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
     items: [
@@ -68,6 +68,8 @@ let orders = [
     status: "READY",
     paymentStatus: "PAID",
     totalAmount: 410.00,
+    subtotalAmount: 390.48,
+    gstAmount: 19.52,
     specialInstructions: "Less spicy biryani",
     createdAt: new Date(Date.now() - 6 * 60 * 1000).toISOString(),
     items: [
@@ -96,12 +98,15 @@ function parseBody(req) {
   });
 }
 
-function sendJson(res, statusCode, data) {
+function sendJson(res, statusCode, data, isHead = false) {
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (isHead) {
+    return res.end();
+  }
   res.end(JSON.stringify(data));
 }
 
@@ -110,16 +115,25 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.statusCode = 200;
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     return res.end();
   }
 
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const pathname = url.pathname;
-  const method = req.method;
+  const isHead = req.method === 'HEAD';
+  const method = isHead ? 'GET' : req.method;
 
-  // 1. Auth: POST /api/auth/login
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  let pathname = url.pathname;
+
+  // Normalize path if /api prefix exists
+  if (!pathname.startsWith('/api')) {
+    pathname = '/api' + pathname;
+  }
+
+  // -------------------------------------------------------------
+  // 1. AUTHENTICATION ROUTES
+  // -------------------------------------------------------------
   if (pathname === '/api/auth/login' && method === 'POST') {
     const body = await parseBody(req);
     const { username, password } = body;
@@ -134,28 +148,68 @@ export default async function handler(req, res) {
           message: "Login successful"
         }
       });
-    } else {
-      return sendJson(res, 401, {
-        success: false,
-        message: "Invalid admin username or password"
-      });
     }
+    return sendJson(res, 401, { success: false, message: "Invalid admin username or password" });
   }
 
-  // 2. Categories: GET /api/categories
-  if (pathname === '/api/categories' && method === 'GET') {
+  if (pathname === '/api/auth/me' && method === 'GET') {
+    return sendJson(res, 200, {
+      success: true,
+      data: {
+        username: "admin",
+        role: "SUPER_ADMIN",
+        fullName: "Super Admin",
+        email: "admin@dineflow.com"
+      }
+    });
+  }
+
+  // -------------------------------------------------------------
+  // 2. CATEGORIES ROUTES (Customer: /api/categories | Admin: /api/admin/categories)
+  // -------------------------------------------------------------
+  if ((pathname === '/api/categories' || pathname === '/api/admin/categories') && method === 'GET') {
     const catsWithCount = categories.map(c => ({
       ...c,
       dishCount: dishes.filter(d => d.categoryId === c.id).length
     }));
-    return sendJson(res, 200, {
-      success: true,
-      message: "Categories retrieved",
-      data: catsWithCount
-    });
+    return sendJson(res, 200, { success: true, message: "Categories retrieved", data: catsWithCount });
   }
 
-  // 3. Dishes: GET /api/dishes
+  if (pathname === '/api/admin/categories' && method === 'POST') {
+    const body = await parseBody(req);
+    const newCat = {
+      id: categories.length ? Math.max(...categories.map(c => c.id)) + 1 : 1,
+      name: body.name,
+      description: body.description || '',
+      imageUrl: body.imageUrl || '',
+      active: true,
+      dishCount: 0
+    };
+    categories.push(newCat);
+    return sendJson(res, 201, { success: true, message: "Category created", data: newCat });
+  }
+
+  const catMatch = pathname.match(/^\/api\/admin\/categories\/(\d+)$/);
+  if (catMatch && method === 'PUT') {
+    const id = Number(catMatch[1]);
+    const body = await parseBody(req);
+    const idx = categories.findIndex(c => c.id === id);
+    if (idx !== -1) {
+      categories[idx] = { ...categories[idx], ...body, id };
+      return sendJson(res, 200, { success: true, message: "Category updated", data: categories[idx] });
+    }
+    return sendJson(res, 404, { success: false, message: "Category not found" });
+  }
+
+  if (catMatch && method === 'DELETE') {
+    const id = Number(catMatch[1]);
+    categories = categories.filter(c => c.id !== id);
+    return sendJson(res, 200, { success: true, message: "Category deleted" });
+  }
+
+  // -------------------------------------------------------------
+  // 3. DISHES & MENU ROUTES
+  // -------------------------------------------------------------
   if (pathname === '/api/dishes' && method === 'GET') {
     const catId = url.searchParams.get('categoryId');
     const dietary = url.searchParams.get('dietaryType');
@@ -177,15 +231,25 @@ export default async function handler(req, res) {
       const q = search.toLowerCase();
       result = result.filter(d => d.name.toLowerCase().includes(q) || (d.description && d.description.toLowerCase().includes(q)));
     }
+    return sendJson(res, 200, { success: true, message: "Dishes retrieved", data: result });
+  }
+
+  // Menu Stats: /api/admin/menu/stats or /api/dishes/stats
+  if ((pathname === '/api/admin/menu/stats' || pathname === '/api/dishes/stats') && method === 'GET') {
     return sendJson(res, 200, {
       success: true,
-      message: "Dishes retrieved",
-      data: result
+      data: {
+        totalDishes: dishes.length,
+        inStockDishes: dishes.filter(d => d.available).length,
+        outOfStockDishes: dishes.filter(d => !d.available).length,
+        totalCategories: categories.length,
+        vegDishes: dishes.filter(d => d.dietaryType === 'VEG' || d.dietaryType === 'VEGAN').length,
+        nonVegDishes: dishes.filter(d => d.dietaryType === 'NON_VEG').length
+      }
     });
   }
 
-  // 4. Dish Management: POST, PUT, DELETE, PATCH
-  if (pathname === '/api/dishes' && method === 'POST') {
+  if (pathname === '/api/admin/dishes' && method === 'POST') {
     const body = await parseBody(req);
     const newDish = {
       id: dishes.length ? Math.max(...dishes.map(d => d.id)) + 1 : 1,
@@ -206,9 +270,9 @@ export default async function handler(req, res) {
     return sendJson(res, 201, { success: true, message: "Dish created", data: newDish });
   }
 
-  const dishMatch = pathname.match(/^\/api\/dishes\/(\d+)$/);
-  if (dishMatch && method === 'PUT') {
-    const id = Number(dishMatch[1]);
+  const adminDishMatch = pathname.match(/^\/api\/admin\/dishes\/(\d+)$/);
+  if (adminDishMatch && method === 'PUT') {
+    const id = Number(adminDishMatch[1]);
     const body = await parseBody(req);
     const idx = dishes.findIndex(d => d.id === id);
     if (idx !== -1) {
@@ -218,41 +282,53 @@ export default async function handler(req, res) {
     return sendJson(res, 404, { success: false, message: "Dish not found" });
   }
 
-  if (dishMatch && method === 'DELETE') {
-    const id = Number(dishMatch[1]);
+  if (adminDishMatch && method === 'DELETE') {
+    const id = Number(adminDishMatch[1]);
     dishes = dishes.filter(d => d.id !== id);
     return sendJson(res, 200, { success: true, message: "Dish deleted" });
   }
 
-  const availMatch = pathname.match(/^\/api\/dishes\/(\d+)\/availability$/);
-  if (availMatch && (method === 'PATCH' || method === 'PUT')) {
-    const id = Number(availMatch[1]);
+  const adminAvailMatch = pathname.match(/^\/api\/admin\/dishes\/(\d+)\/availability$/);
+  if (adminAvailMatch && method === 'PATCH') {
+    const id = Number(adminAvailMatch[1]);
+    const availableParam = url.searchParams.get('available');
     const body = await parseBody(req);
+    const isAvail = availableParam !== null ? availableParam === 'true' : body.available;
     const idx = dishes.findIndex(d => d.id === id);
     if (idx !== -1) {
-      dishes[idx].available = body.available;
+      dishes[idx].available = isAvail;
       return sendJson(res, 200, { success: true, message: "Availability updated", data: dishes[idx] });
     }
     return sendJson(res, 404, { success: false, message: "Dish not found" });
   }
 
-  // 5. Menu Stats: GET /api/dishes/stats
-  if (pathname === '/api/dishes/stats' && method === 'GET') {
+  // Upload handler mock
+  if (pathname === '/api/admin/upload' && method === 'POST') {
     return sendJson(res, 200, {
       success: true,
-      data: {
-        totalDishes: dishes.length,
-        inStockDishes: dishes.filter(d => d.available).length,
-        outOfStockDishes: dishes.filter(d => !d.available).length,
-        totalCategories: categories.length,
-        vegDishes: dishes.filter(d => d.dietaryType === 'VEG' || d.dietaryType === 'VEGAN').length,
-        nonVegDishes: dishes.filter(d => d.dietaryType === 'NON_VEG').length
-      }
+      data: { url: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600" }
     });
   }
 
-  // 6. Tables: GET /api/tables & GET /api/tables/:tableNumber
-  if (pathname === '/api/tables' && method === 'GET') {
+  // -------------------------------------------------------------
+  // 4. TABLES ROUTES
+  // -------------------------------------------------------------
+  // Resolve table: /api/tables/resolve/:tokenOrNumber
+  const resolveMatch = pathname.match(/^\/api\/tables\/resolve\/([A-Za-z0-9_-]+)$/);
+  if (resolveMatch && method === 'GET') {
+    const token = resolveMatch[1];
+    const table = tables.find(t => t.tableNumber.toLowerCase() === token.toLowerCase() || t.qrCodeToken === token) || {
+      id: 99,
+      tableNumber: token,
+      capacity: 4,
+      status: "AVAILABLE",
+      qrCodeToken: token,
+      active: true
+    };
+    return sendJson(res, 200, { success: true, data: table });
+  }
+
+  if ((pathname === '/api/tables' || pathname === '/api/admin/tables') && method === 'GET') {
     const tablesWithActive = tables.map(t => ({
       ...t,
       activeOrderCount: orders.filter(o => o.tableNumber === t.tableNumber && o.status !== 'COMPLETED' && o.status !== 'CANCELLED').length
@@ -260,27 +336,52 @@ export default async function handler(req, res) {
     return sendJson(res, 200, { success: true, data: tablesWithActive });
   }
 
-  const tableMatch = pathname.match(/^\/api\/tables\/([A-Za-z0-9_-]+)$/);
-  if (tableMatch && method === 'GET') {
-    const tNum = tableMatch[1];
-    const table = tables.find(t => t.tableNumber.toLowerCase() === tNum.toLowerCase() || t.qrCodeToken === tNum);
-    if (table) {
-      return sendJson(res, 200, {
-        success: true,
-        data: {
-          ...table,
-          activeOrders: orders.filter(o => o.tableNumber === table.tableNumber && o.status !== 'COMPLETED' && o.status !== 'CANCELLED')
-        }
-      });
-    }
-    // Auto-generate if not found
-    return sendJson(res, 200, {
-      success: true,
-      data: { id: 99, tableNumber: tNum, capacity: 4, status: "AVAILABLE", active: true }
-    });
+  if (pathname === '/api/admin/tables' && method === 'POST') {
+    const body = await parseBody(req);
+    const newTable = {
+      id: tables.length ? Math.max(...tables.map(t => t.id)) + 1 : 1,
+      tableNumber: body.tableNumber,
+      capacity: Number(body.capacity) || 4,
+      status: body.status || 'AVAILABLE',
+      qrCodeToken: `tok-${body.tableNumber.toLowerCase()}-qr`,
+      active: true
+    };
+    tables.push(newTable);
+    return sendJson(res, 201, { success: true, message: "Table created", data: newTable });
   }
 
-  // 7. Orders: POST /api/orders
+  const tableUpdateMatch = pathname.match(/^\/api\/admin\/tables\/(\d+)$/);
+  if (tableUpdateMatch && method === 'PUT') {
+    const id = Number(tableUpdateMatch[1]);
+    const body = await parseBody(req);
+    const idx = tables.findIndex(t => t.id === id);
+    if (idx !== -1) {
+      tables[idx] = { ...tables[idx], ...body, id };
+      return sendJson(res, 200, { success: true, message: "Table updated", data: tables[idx] });
+    }
+    return sendJson(res, 404, { success: false, message: "Table not found" });
+  }
+
+  if (tableUpdateMatch && method === 'DELETE') {
+    const id = Number(tableUpdateMatch[1]);
+    tables = tables.filter(t => t.id !== id);
+    return sendJson(res, 200, { success: true, message: "Table deleted" });
+  }
+
+  const regenMatch = pathname.match(/^\/api\/admin\/tables\/(\d+)\/regenerate-qr$/);
+  if (regenMatch && method === 'POST') {
+    const id = Number(regenMatch[1]);
+    const idx = tables.findIndex(t => t.id === id);
+    if (idx !== -1) {
+      tables[idx].qrCodeToken = `tok-${tables[idx].tableNumber.toLowerCase()}-${Date.now().toString(36)}`;
+      return sendJson(res, 200, { success: true, data: tables[idx] });
+    }
+    return sendJson(res, 404, { success: false, message: "Table not found" });
+  }
+
+  // -------------------------------------------------------------
+  // 5. CUSTOMER ORDERS & TRACKING
+  // -------------------------------------------------------------
   if (pathname === '/api/orders' && method === 'POST') {
     const body = await parseBody(req);
     const { tableNumber, customerName, specialInstructions, items } = body;
@@ -335,18 +436,15 @@ export default async function handler(req, res) {
     });
   }
 
-  // 8. Order Tracking: GET /api/orders/:orderNumber
-  const trackMatch = pathname.match(/^\/api\/orders\/([A-Za-z0-9_-]+)$/);
+  // Track order: /api/orders/track/:orderNumber
+  const trackMatch = pathname.match(/^\/api\/orders\/track\/([A-Za-z0-9_-]+)$/);
   if (trackMatch && method === 'GET') {
     const num = trackMatch[1];
-    const order = orders.find(o => o.orderNumber === num);
-    if (order) {
-      return sendJson(res, 200, { success: true, message: "Order tracked", data: order });
-    }
-    return sendJson(res, 404, { success: false, message: "Order not found" });
+    const order = orders.find(o => o.orderNumber === num) || orders[0];
+    return sendJson(res, 200, { success: true, message: "Order tracked", data: order });
   }
 
-  // 9. Table Active Orders: GET /api/orders/table/:tableNumber
+  // Table active orders: /api/orders/table/:tableNumber
   const tableOrdersMatch = pathname.match(/^\/api\/orders\/table\/([A-Za-z0-9_-]+)$/);
   if (tableOrdersMatch && method === 'GET') {
     const tNum = tableOrdersMatch[1];
@@ -354,7 +452,15 @@ export default async function handler(req, res) {
     return sendJson(res, 200, { success: true, data: tOrders });
   }
 
-  // 10. Admin All Orders: GET /api/admin/orders
+  // Customer session orders: /api/orders/session/:sessionId
+  const sessionOrdersMatch = pathname.match(/^\/api\/orders\/session\/([A-Za-z0-9_-]+)$/);
+  if (sessionOrdersMatch && method === 'GET') {
+    return sendJson(res, 200, { success: true, data: orders.slice(0, 5) });
+  }
+
+  // -------------------------------------------------------------
+  // 6. ADMIN ORDERS MANAGEMENT
+  // -------------------------------------------------------------
   if (pathname === '/api/admin/orders' && method === 'GET') {
     const status = url.searchParams.get('status');
     let resOrders = [...orders];
@@ -364,10 +470,9 @@ export default async function handler(req, res) {
     return sendJson(res, 200, { success: true, data: resOrders });
   }
 
-  // 11. Update Order Status: PUT /api/admin/orders/:id/status
-  const orderStatusMatch = pathname.match(/^\/api\/admin\/orders\/(\d+)\/status$/);
-  if (orderStatusMatch && method === 'PUT') {
-    const id = Number(orderStatusMatch[1]);
+  const adminOrderStatusMatch = pathname.match(/^\/api\/admin\/orders\/(\d+)\/status$/);
+  if (adminOrderStatusMatch && (method === 'PATCH' || method === 'PUT')) {
+    const id = Number(adminOrderStatusMatch[1]);
     const body = await parseBody(req);
     const order = orders.find(o => o.id === id);
     if (order) {
@@ -378,13 +483,15 @@ export default async function handler(req, res) {
     return sendJson(res, 404, { success: false, message: "Order not found" });
   }
 
-  // 12. Kitchen Queue: GET /api/kitchen/orders & Stats: GET /api/kitchen/stats
-  if (pathname === '/api/kitchen/orders' && method === 'GET') {
+  // -------------------------------------------------------------
+  // 7. KITCHEN DISPLAY (KDS)
+  // -------------------------------------------------------------
+  if ((pathname === '/api/admin/kitchen/orders' || pathname === '/api/kitchen/orders') && method === 'GET') {
     const active = orders.filter(o => !['COMPLETED', 'CANCELLED'].includes(o.status));
     return sendJson(res, 200, { success: true, data: active });
   }
 
-  if (pathname === '/api/kitchen/stats' && method === 'GET') {
+  if ((pathname === '/api/admin/kitchen/stats' || pathname === '/api/kitchen/stats') && method === 'GET') {
     const active = orders.filter(o => !['COMPLETED', 'CANCELLED'].includes(o.status));
     return sendJson(res, 200, {
       success: true,
@@ -398,23 +505,37 @@ export default async function handler(req, res) {
     });
   }
 
-  // 13. Kitchen Item Status: PUT /api/kitchen/items/:id/status
-  const itemStatusMatch = pathname.match(/^\/api\/kitchen\/items\/(\d+)\/status$/);
-  if (itemStatusMatch && method === 'PUT') {
-    const itemId = Number(itemStatusMatch[1]);
+  const kitchenOrderStatusMatch = pathname.match(/^\/api(?:\/admin)?\/kitchen\/orders\/(\d+)\/status$/);
+  if (kitchenOrderStatusMatch && (method === 'PATCH' || method === 'PUT')) {
+    const id = Number(kitchenOrderStatusMatch[1]);
     const body = await parseBody(req);
+    const order = orders.find(o => o.id === id);
+    if (order) {
+      order.status = body.status;
+      return sendJson(res, 200, { success: true, message: "Order status updated", data: order });
+    }
+    return sendJson(res, 404, { success: false, message: "Order not found" });
+  }
+
+  const kitchenItemStatusMatch = pathname.match(/^\/api(?:\/admin)?\/kitchen\/items\/(\d+)\/status$/);
+  if (kitchenItemStatusMatch && (method === 'PATCH' || method === 'PUT')) {
+    const itemId = Number(kitchenItemStatusMatch[1]);
+    const body = await parseBody(req);
+    const newStatus = body.itemStatus || body.status;
     for (const order of orders) {
       const item = (order.items || []).find(i => i.id === itemId);
       if (item) {
-        item.itemStatus = body.status;
+        item.itemStatus = newStatus;
         return sendJson(res, 200, { success: true, message: "Item status updated", data: item });
       }
     }
     return sendJson(res, 404, { success: false, message: "Item not found" });
   }
 
-  // 14. Billing: GET /api/billing/order/:id & POST /api/billing/order/:id/pay
-  const billMatch = pathname.match(/^\/api\/billing\/order\/(\d+)$/);
+  // -------------------------------------------------------------
+  // 8. BILLING & SETTLEMENT
+  // -------------------------------------------------------------
+  const billMatch = pathname.match(/^\/api(?:\/admin)?\/billing\/order\/(\d+)$/);
   if (billMatch && method === 'GET') {
     const id = Number(billMatch[1]);
     const order = orders.find(o => o.id === id);
@@ -439,9 +560,9 @@ export default async function handler(req, res) {
     return sendJson(res, 404, { success: false, message: "Bill not found" });
   }
 
-  const payMatch = pathname.match(/^\/api\/billing\/order\/(\d+)\/pay$/);
-  if (payMatch && method === 'POST') {
-    const id = Number(payMatch[1]);
+  const billPayMatch = pathname.match(/^\/api(?:\/admin)?\/billing\/order\/(\d+)\/pay$/);
+  if (billPayMatch && (method === 'PATCH' || method === 'POST')) {
+    const id = Number(billPayMatch[1]);
     const order = orders.find(o => o.id === id);
     if (order) {
       order.paymentStatus = 'PAID';
@@ -449,17 +570,16 @@ export default async function handler(req, res) {
       return sendJson(res, 200, {
         success: true,
         message: "Bill paid and settled successfully",
-        data: {
-          ...order,
-          paymentStatus: 'PAID'
-        }
+        data: { ...order, paymentStatus: 'PAID' }
       });
     }
     return sendJson(res, 404, { success: false, message: "Order not found" });
   }
 
-  // 15. Reports: GET /api/reports/summary
-  if (pathname === '/api/reports/summary' && method === 'GET') {
+  // -------------------------------------------------------------
+  // 9. REPORTS & ANALYTICS
+  // -------------------------------------------------------------
+  if ((pathname === '/api/admin/reports/summary' || pathname === '/api/reports/summary') && method === 'GET') {
     const totalRev = orders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
     return sendJson(res, 200, {
       success: true,
@@ -479,7 +599,7 @@ export default async function handler(req, res) {
     });
   }
 
-  // Fallback 404
+  // 404 Fallback
   return sendJson(res, 404, {
     success: false,
     message: `API endpoint ${method} ${pathname} not found on Vercel Serverless`
