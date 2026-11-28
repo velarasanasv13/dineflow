@@ -17,6 +17,8 @@ import AdminOrders from './pages/AdminOrders';
 import AdminKitchen from './pages/AdminKitchen';
 import AdminBilling from './pages/AdminBilling';
 import AdminReports from './pages/AdminReports';
+import AdminWaiter from './pages/AdminWaiter';
+import AdminSettings from './pages/AdminSettings';
 
 import NotFound from './pages/NotFound';
 
@@ -31,8 +33,8 @@ export default function App() {
       <Route path="/table/:tableNumber/cart" element={<CustomerCart />} />
       <Route path="/order/track/:orderNumber" element={<CustomerOrderTrack />} />
 
-      {/* Admin Direct Login Route */}
-      <Route path="/admin/login" element={<AdminLogin />} />
+      {/* Admin Direct Login Route - redirect to customer home */}
+      <Route path="/admin/login" element={<Navigate to="/?admin=true" replace />} />
 
       {/* Protected Admin routes */}
       <Route
@@ -52,24 +54,8 @@ export default function App() {
         <Route path="billing" element={<AdminBilling />} />
         <Route path="reports" element={<AdminReports />} />
         
-        <Route
-          path="waiter"
-          element={
-            <div className="card p-8 text-center text-dark-500">
-              <h2 className="text-xl font-bold text-dark-800 mb-2">Waiter Dashboard &amp; Serving</h2>
-              <p>Dish delivery and table service tracking.</p>
-            </div>
-          }
-        />
-        <Route
-          path="settings"
-          element={
-            <div className="card p-8 text-center text-dark-500">
-              <h2 className="text-xl font-bold text-dark-800 mb-2">System Settings</h2>
-              <p>Restaurant profile, GST percentage (currently 5%), and user management.</p>
-            </div>
-          }
-        />
+        <Route path="waiter" element={<AdminWaiter />} />
+        <Route path="settings" element={<AdminSettings />} />
       </Route>
 
       {/* 404 */}

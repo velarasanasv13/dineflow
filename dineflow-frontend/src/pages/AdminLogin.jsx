@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { HiOutlineLockClosed, HiOutlineUser, HiOutlineEye, HiOutlineEyeOff } from 'react-icons/hi';
+import { HiOutlineLockClosed, HiOutlineUser, HiOutlineEye, HiOutlineEyeOff, HiOutlineArrowLeft } from 'react-icons/hi';
 import toast from 'react-hot-toast';
 
 export default function AdminLogin() {
@@ -20,7 +20,7 @@ export default function AdminLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
-    
+
     if (!username.trim() || !password.trim()) {
       setErrorMessage('Please enter both username and password.');
       return;
@@ -48,6 +48,15 @@ export default function AdminLogin() {
       <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-accent-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
+        <div className="mb-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white transition-colors"
+          >
+            <HiOutlineArrowLeft className="w-4 h-4" />
+            <span>Back to Customer Food Ordering</span>
+          </Link>
+        </div>
         <div className="bg-white rounded-2xl shadow-2xl border border-dark-100/50 p-8">
           {/* Logo & Header */}
           <div className="text-center mb-8">

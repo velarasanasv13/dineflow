@@ -10,10 +10,10 @@ export default function NotFound() {
           The requested page does not exist or has been moved.
         </p>
         <Link
-          to="/admin/dashboard"
-          className="inline-flex items-center justify-center px-6 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-lg shadow transition-colors"
+          to="/"
+          className="inline-flex items-center justify-center px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl shadow transition-colors"
         >
-          Return to Dashboard
+          Return to Food Menu
         </Link>
       </div>
     </div>

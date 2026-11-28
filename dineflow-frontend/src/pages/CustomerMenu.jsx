@@ -123,40 +123,40 @@ export default function CustomerMenu() {
   return (
     <div className="min-h-screen bg-dark-50 pb-28 font-sans">
       {/* Top Header */}
-      <header className="bg-white border-b border-dark-100 sticky top-0 z-30 shadow-sm">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <header className="bg-white border-b border-dark-100 sticky top-0 z-30 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-primary-400 flex items-center justify-center text-white font-bold text-base shadow-sm">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-primary-600 to-primary-400 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
               DF
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-bold text-dark-900 text-base leading-tight">DineFlow</h1>
-                <span className="bg-primary-100 text-primary-800 text-xs font-extrabold px-2 py-0.5 rounded-full">
+                <h1 className="font-extrabold text-dark-900 text-lg leading-tight">DineFlow</h1>
+                <span className="bg-primary-100 text-primary-800 text-xs font-black px-2.5 py-0.5 rounded-full">
                   Table {table?.tableNumber || tableNumber}
                 </span>
               </div>
-              <p className="text-[11px] text-dark-400">Order directly from your table</p>
+              <p className="text-xs text-dark-400">Order directly from your table</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* Customer Name Pill */}
             <button
               onClick={() => {
                 setTempName(customerName);
                 setIsNameModalOpen(true);
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-100 hover:bg-dark-200 text-dark-700 text-xs font-semibold transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-100 hover:bg-dark-200 text-dark-700 text-xs font-semibold transition-colors"
             >
               <HiOutlineUser className="w-3.5 h-3.5 text-primary-600" />
-              <span className="max-w-[80px] truncate">{customerName || 'Add Name'}</span>
+              <span className="max-w-[100px] truncate">{customerName || 'Add Name'}</span>
             </button>
 
             {/* Cart Button */}
             <button
               onClick={() => navigate(`/table/${tableNumber}/cart`)}
-              className="relative p-2 rounded-lg bg-primary-50 hover:bg-primary-100 text-primary-600 transition-colors"
+              className="relative p-2.5 rounded-xl bg-primary-50 hover:bg-primary-100 text-primary-600 transition-colors"
               title="View Cart"
             >
               <HiOutlineShoppingBag className="w-5 h-5" />
@@ -171,7 +171,7 @@ export default function CustomerMenu() {
       </header>
 
       {/* Main Content Container */}
-      <main className="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
         {/* Welcome Greeting Banner */}
         <div className="bg-gradient-to-r from-dark-900 to-dark-800 text-white p-4 rounded-2xl shadow-md flex items-center justify-between">
           <div>
@@ -291,7 +291,7 @@ export default function CustomerMenu() {
             <p className="text-xs mt-1">Try selecting another category or dietary type.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
             {filteredDishes.map((dish) => {
               const qty = getItemQuantity(dish.id);
               const isVeg = dish.dietaryType === 'VEG' || dish.dietaryType === 'VEGAN';
