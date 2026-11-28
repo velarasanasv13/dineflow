@@ -124,9 +124,9 @@ export default function AdminSettings() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-dark-100 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-dark-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-dark-900">System &amp; Restaurant Settings</h1>

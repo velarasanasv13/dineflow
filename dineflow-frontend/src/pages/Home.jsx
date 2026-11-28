@@ -175,16 +175,16 @@ export default function Home() {
     <div className="min-h-screen bg-slate-50 font-sans pb-28 text-slate-900">
       {/* ── Top Navigation Bar ───────────────────────────────────────────── */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white font-black text-xl shadow-md">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-md flex-shrink-0">
               🍽️
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold text-slate-900 text-lg sm:text-xl tracking-tight">DineFlow</span>
-                <span className="bg-orange-100 text-orange-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-orange-200 hidden sm:inline-block">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="font-extrabold text-slate-900 text-base sm:text-xl tracking-tight">DineFlow</span>
+                <span className="bg-orange-100 text-orange-800 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full border border-orange-200 hidden sm:inline-block">
                   Dine-In &bull; Instant Kitchen
                 </span>
               </div>
@@ -193,9 +193,9 @@ export default function Home() {
           </div>
 
           {/* Right Header Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             {/* Table Selector */}
-            <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
+            <div className="flex items-center gap-1 bg-slate-100 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
               <span className="text-xs font-semibold text-slate-500">🪑</span>
               <select
                 value={selectedTable}
@@ -214,10 +214,10 @@ export default function Home() {
             {/* Mobile / Tablet Cart Button */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="lg:hidden relative p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 transition border border-orange-200 flex items-center gap-1.5"
+              className="lg:hidden relative p-2 sm:p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 transition border border-orange-200 flex items-center gap-1.5"
               title="View Cart"
             >
-              <HiOutlineShoppingBag className="w-5 h-5" />
+              <HiOutlineShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
               {cartCount > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-orange-600 text-white rounded-full text-[11px] font-black flex items-center justify-center shadow-md animate-bounce">
                   {cartCount}
@@ -234,9 +234,9 @@ export default function Home() {
                 setIsAdminModalOpen(true);
               }}
               title="Admin & Staff Login (Add items, Kitchen KDS, Billing)"
-              className="flex items-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition hover:scale-105"
+              className="flex items-center gap-1 sm:gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition hover:scale-105"
             >
-              <HiOutlineLockClosed className="w-4 h-4 text-amber-400" />
+              <HiOutlineLockClosed className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
               <span>Admin</span>
             </button>
           </div>
@@ -244,9 +244,9 @@ export default function Home() {
       </header>
 
       {/* ── Main Container (Fluid Desktop Grid + Mobile Stack) ───────────── */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-5 sm:space-y-6">
         {/* Banner */}
-        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-orange-950 text-white p-5 sm:p-7 rounded-3xl shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-orange-950 text-white p-4 sm:p-7 rounded-2xl sm:rounded-3xl shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-500 text-white uppercase tracking-wider">
