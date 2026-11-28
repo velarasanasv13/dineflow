@@ -66,22 +66,22 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-dark-900 via-dark-800 to-dark-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-dark-900 via-dark-800 to-dark-900 rounded-2xl p-4 sm:p-7 text-white shadow-xl relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-primary-500/10 to-transparent pointer-events-none" />
         
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-500/20 text-primary-300 text-xs font-semibold mb-3 border border-primary-500/30">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Phase 2 Active &bull; Menu Catalog & Dish Management
+              Live Operations &bull; Mobile &amp; Desktop Optimized
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
               Welcome back, {user?.username || 'Administrator'}!
             </h1>
-            <p className="text-dark-300 text-sm mt-1.5 max-w-xl">
-              DineFlow menu catalog is live. You can add dishes, manage categories, set pricing, upload photos and toggle real-time stock availability.
+            <p className="text-dark-300 text-xs sm:text-sm mt-1.5 max-w-xl">
+              DineFlow restaurant management is live. Real-time orders, waiter dispatch queue, table QR codes, and sales analytics across all devices.
             </p>
           </div>
 

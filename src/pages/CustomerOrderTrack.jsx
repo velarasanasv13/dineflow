@@ -168,7 +168,7 @@ export default function CustomerOrderTrack() {
             }`}
           >
             <HiOutlineUserGroup className="w-3.5 h-3.5" />
-            <span>All Orders at Table {tableNum} ({tableOrders.length})</span>
+            <span><span className="hidden sm:inline">All </span>Table {tableNum} ({tableOrders.length})</span>
           </button>
         </div>
 

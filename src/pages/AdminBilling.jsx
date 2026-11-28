@@ -10,6 +10,7 @@ export default function AdminBilling() {
   const [billLoading, setBillLoading] = useState(false)
   const [processingPay, setProcessingPay] = useState(false)
   const [search, setSearch] = useState('')
+  const [mobileTab, setMobileTab] = useState('ORDERS') // 'ORDERS' or 'INVOICE'
 
   const fetchOrders = async () => {
     try {
@@ -30,6 +31,9 @@ export default function AdminBilling() {
   const loadBill = async (order) => {
     setSelectedOrder(order)
     setBillLoading(true)
+    if (window.innerWidth < 1024) {
+      setMobileTab('INVOICE')
+    }
     try {
       const res = await getBillByOrderId(order.id)
       setBill(res.data.data)
@@ -69,11 +73,15 @@ export default function AdminBilling() {
   })
 
   return (
-    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">💳 Billing &amp; Settlement</h1>
-          <p className="text-xs sm:text-sm text-gray-500">Tax invoices (5% GST), order settlements and receipt printouts</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <span>💳</span> Billing &amp; Settlement
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500">
+            Tax invoices (5% GST), order settlements and receipt printouts
+          </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <input
@@ -81,30 +89,56 @@ export default function AdminBilling() {
             placeholder="Search order, customer, table..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="border rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-orange-300 outline-none w-full sm:w-64"
+            className="border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-orange-300 outline-none w-full sm:w-64"
           />
           <button
             onClick={fetchOrders}
-            className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-semibold transition flex-shrink-0"
+            className="px-4 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 rounded-xl text-xs sm:text-sm font-semibold transition flex-shrink-0"
           >
-            Refresh
+            🔄 Refresh
           </button>
         </div>
       </div>
 
+      {/* Mobile Tab Switcher (< lg) */}
+      <div className="flex lg:hidden bg-gray-100 p-1.5 rounded-xl border border-gray-200">
+        <button
+          onClick={() => setMobileTab('ORDERS')}
+          className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+            mobileTab === 'ORDERS'
+              ? 'bg-white text-gray-900 shadow-sm'
+              : 'text-gray-500 hover:text-gray-800'
+          }`}
+        >
+          📋 Orders List ({filteredOrders.length})
+        </button>
+        <button
+          onClick={() => setMobileTab('INVOICE')}
+          className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+            mobileTab === 'INVOICE'
+              ? 'bg-white text-orange-600 shadow-sm'
+              : 'text-gray-500 hover:text-gray-800'
+          }`}
+        >
+          🧾 Tax Invoice {selectedOrder ? `(${selectedOrder.tableNumber})` : ''}
+        </button>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Orders List */}
-        <div className="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        {/* Orders List Column */}
+        <div className={`lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden ${
+          mobileTab === 'INVOICE' ? 'hidden lg:block' : 'block'
+        }`}>
           <div className="p-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-            <h2 className="font-semibold text-gray-800 text-sm">Select Order to View Bill</h2>
-            <span className="text-xs text-gray-500">{filteredOrders.length} orders found</span>
+            <h2 className="font-semibold text-gray-800 text-xs sm:text-sm">Select Order to View Bill</h2>
+            <span className="text-xs text-gray-500">{filteredOrders.length} orders</span>
           </div>
 
-          <div className="divide-y divide-gray-100 max-h-[650px] overflow-y-auto">
+          <div className="divide-y divide-gray-100 max-h-[600px] overflow-y-auto">
             {loading ? (
-              <div className="p-8 text-center text-gray-400">Loading orders...</div>
+              <div className="p-8 text-center text-gray-400 text-xs sm:text-sm">Loading orders...</div>
             ) : filteredOrders.length === 0 ? (
-              <div className="p-8 text-center text-gray-400">No orders found.</div>
+              <div className="p-8 text-center text-gray-400 text-xs sm:text-sm">No orders found.</div>
             ) : (
               filteredOrders.map((o) => {
                 const isSelected = selectedOrder?.id === o.id
@@ -112,18 +146,18 @@ export default function AdminBilling() {
                   <div
                     key={o.id}
                     onClick={() => loadBill(o)}
-                    className={`p-4 hover:bg-orange-50/60 cursor-pointer transition flex items-center justify-between ${
+                    className={`p-3.5 sm:p-4 hover:bg-orange-50/60 cursor-pointer transition flex items-center justify-between gap-3 ${
                       isSelected ? 'bg-orange-50/90 border-l-4 border-orange-500' : ''
                     }`}
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-gray-900 text-sm">{o.orderNumber}</span>
-                        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-medium">
-                          Table {o.tableNumber}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <span className="font-bold text-gray-900 text-xs sm:text-sm font-mono">{o.orderNumber}</span>
+                        <span className="text-[11px] bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md font-bold">
+                          {o.tableNumber}
                         </span>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                             o.paymentStatus === 'PAID'
                               ? 'bg-emerald-100 text-emerald-700'
                               : 'bg-rose-100 text-rose-700'
@@ -132,15 +166,16 @@ export default function AdminBilling() {
                           {o.paymentStatus}
                         </span>
                       </div>
-                      <p className="text-xs text-gray-500 mt-1">
-                        👤 {o.customerName} &bull; {o.items?.length || 0} items &bull;{' '}
-                        {new Date(o.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      <p className="text-xs text-gray-500 mt-1 truncate">
+                        👤 {o.customerName} &bull; {o.items?.length || 0} items
                       </p>
                     </div>
 
-                    <div className="text-right">
-                      <div className="font-extrabold text-gray-900">₹{Number(o.totalAmount).toFixed(2)}</div>
-                      <span className="text-[11px] text-gray-400">Excl. GST</span>
+                    <div className="text-right flex-shrink-0">
+                      <div className="font-extrabold text-gray-900 text-sm sm:text-base">
+                        ₹{Number(o.totalAmount).toFixed(2)}
+                      </div>
+                      <span className="text-[10px] text-gray-400 block">Tap to view</span>
                     </div>
                   </div>
                 )
@@ -150,29 +185,41 @@ export default function AdminBilling() {
         </div>
 
         {/* Invoice / Receipt View */}
-        <div className="lg:col-span-5">
+        <div className={`lg:col-span-5 ${
+          mobileTab === 'ORDERS' ? 'hidden lg:block' : 'block'
+        }`}>
           {billLoading ? (
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center text-gray-400 text-xs sm:text-sm">
               Generating tax bill...
             </div>
           ) : bill ? (
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6" id="printable-bill">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6 space-y-5" id="printable-bill">
+              {/* Mobile Back Button */}
+              <div className="lg:hidden pb-2 border-b border-gray-100">
+                <button
+                  onClick={() => setMobileTab('ORDERS')}
+                  className="text-xs font-bold text-orange-600 flex items-center gap-1"
+                >
+                  <span>&larr; Back to Orders List</span>
+                </button>
+              </div>
+
               {/* Receipt Header */}
               <div className="text-center pb-4 border-b border-dashed border-gray-300">
                 <span className="text-3xl">🍽️</span>
-                <h3 className="font-extrabold text-xl text-gray-900 tracking-tight mt-1">DineFlow Restaurant</h3>
+                <h3 className="font-extrabold text-lg sm:text-xl text-gray-900 tracking-tight mt-1">DineFlow Restaurant</h3>
                 <p className="text-xs text-gray-500">GSTIN: 33AAACD1234F1Z8</p>
                 <p className="text-xs text-gray-400">123 Culinary Avenue, Food City</p>
-                <div className="mt-3 inline-block bg-gray-100 text-gray-800 text-xs px-3 py-1 rounded-full font-bold">
+                <div className="mt-2.5 inline-block bg-gray-100 text-gray-800 text-[11px] px-3 py-1 rounded-full font-bold">
                   TAX INVOICE
                 </div>
               </div>
 
               {/* Order Meta */}
-              <div className="text-xs text-gray-600 space-y-1 pb-3 border-b border-gray-100">
+              <div className="text-xs text-gray-600 space-y-1.5 pb-3 border-b border-gray-100">
                 <div className="flex justify-between">
                   <span>Invoice / Order:</span>
-                  <span className="font-bold text-gray-900">{bill.orderNumber}</span>
+                  <span className="font-bold text-gray-900 font-mono">{bill.orderNumber}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Table No:</span>
@@ -206,17 +253,17 @@ export default function AdminBilling() {
 
                 {bill.items?.map((item, idx) => (
                   <div key={idx} className="flex justify-between text-xs text-gray-700">
-                    <span className="truncate max-w-[160px]">{item.dishName}</span>
-                    <div className="space-x-8">
-                      <span className="text-gray-500">x{item.quantity}</span>
-                      <span className="font-medium text-gray-900">₹{Number(item.subtotal).toFixed(2)}</span>
+                    <span className="truncate max-w-[150px] sm:max-w-[180px] font-medium">{item.dishName}</span>
+                    <div className="space-x-6 flex-shrink-0">
+                      <span className="text-gray-500">×{item.quantity}</span>
+                      <span className="font-semibold text-gray-900">₹{Number(item.subtotal).toFixed(2)}</span>
                     </div>
                   </div>
                 ))}
               </div>
 
               {/* Totals Breakdown */}
-              <div className="pt-4 border-t border-dashed border-gray-300 space-y-1.5 text-xs">
+              <div className="pt-3 border-t border-dashed border-gray-300 space-y-1.5 text-xs">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal:</span>
                   <span>₹{Number(bill.subtotal).toFixed(2)}</span>
@@ -229,38 +276,38 @@ export default function AdminBilling() {
                   <span>SGST (2.5%):</span>
                   <span>₹{(Number(bill.gstAmount) / 2).toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-sm font-extrabold text-gray-900 pt-2 border-t border-gray-200">
+                <div className="flex justify-between text-sm sm:text-base font-extrabold text-gray-900 pt-2 border-t border-gray-200">
                   <span>Grand Total (incl. GST):</span>
                   <span className="text-orange-600">₹{Number(bill.grandTotal).toFixed(2)}</span>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-2 flex gap-3 print:hidden">
+              <div className="pt-2 flex gap-2.5 print:hidden">
                 {bill.paymentStatus !== 'PAID' ? (
                   <button
                     onClick={handlePay}
                     disabled={processingPay}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-md"
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition shadow-md"
                   >
-                    {processingPay ? 'Processing...' : 'Mark Paid (Collect)'}
+                    {processingPay ? 'Processing...' : 'Mark Paid (Collect Cash/UPI)'}
                   </button>
                 ) : (
-                  <div className="flex-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-center py-2 rounded-xl text-xs font-bold">
+                  <div className="flex-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-center py-2.5 rounded-xl text-xs font-bold">
                     ✓ Paid &amp; Settled
                   </div>
                 )}
                 <button
                   onClick={handlePrint}
-                  className="px-4 py-2.5 bg-gray-900 hover:bg-black text-white rounded-xl text-sm font-semibold transition"
+                  className="px-4 py-2.5 bg-gray-900 hover:bg-black text-white rounded-xl text-xs sm:text-sm font-semibold transition flex-shrink-0"
                 >
                   🖨️ Print
                 </button>
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl shadow-sm border border-dashed border-gray-200 p-12 text-center text-gray-400">
-              Select an order on the left to review bill, calculate GST, and record payment.
+            <div className="bg-white rounded-2xl shadow-sm border border-dashed border-gray-200 p-8 sm:p-12 text-center text-gray-400 text-xs sm:text-sm">
+              Select an order to review tax bill, calculate GST, and record payment.
             </div>
           )}
         </div>
@@ -268,4 +315,3 @@ export default function AdminBilling() {
     </div>
   )
 }
-
